@@ -1,0 +1,86 @@
+graph TB
+    subgraph Client["MCP Client Layer"]
+        A[Claude Desktop] 
+        B[Claude API]
+        C[Other MCP Clients]
+    end
+    
+    subgraph Transport["MCP Transport"]
+        D[stdio/SSE Protocol]
+    end
+    
+    subgraph Server["Kali MCP Server"]
+        E[FastMCP Server<br/>server.py]
+        F[Input Sanitization]
+        G[Command Execution]
+        H[Output Formatting]
+        I[Error Handling]
+    end
+    
+    subgraph Container["Docker Container"]
+        J[Kali Linux Rolling]
+        
+        subgraph Tools["Security Tools 50+"]
+            K[nmap<br/>masscan<br/>nikto]
+            L[sqlmap<br/>wpscan<br/>dirb]
+            M[hydra<br/>john<br/>hashcat]
+            N[searchsploit<br/>metasploit<br/>lynis]
+        end
+        
+        O[Non-root User<br/>kaliuser]
+        P[Network Capabilities<br/>NET_ADMIN, NET_RAW]
+    end
+    
+    subgraph Storage["Persistent Storage"]
+        Q[Results Volume<br/>./results/]
+        R[Wordlists Volume<br/>./wordlists/]
+        S[Targets Volume<br/>./targets/]
+    end
+    
+    subgraph Config["Configuration"]
+        T[.env<br/>Environment Variables]
+        U[docker-compose.yml<br/>Container Config]
+        V[Dockerfile<br/>Image Definition]
+    end
+    
+    A --> D
+    B --> D
+    C --> D
+    D --> E
+    E --> F
+    F --> G
+    G --> H
+    H --> I
+    I --> D
+    
+    G --> K
+    G --> L
+    G --> M
+    G --> N
+    
+    K --> O
+    L --> O
+    M --> O
+    N --> O
+    
+    O --> P
+    P --> J
+    
+    G -.->|Save Results| Q
+    G -.->|Load Lists| R
+    G -.->|Check Auth| S
+    
+    E -.->|Read Config| T
+    Container -.->|Configured By| U
+    Container -.->|Built From| V
+    
+    style Client fill:#e1f5ff
+    style Server fill:#fff4e1
+    style Container fill:#ffe1e1
+    style Storage fill:#e1ffe1
+    style Config fill:#f0e1ff
+    
+    style A fill:#4a9eff
+    style E fill:#ff9a4a
+    style J fill:#ff4a4a
+    style Q fill:#4aff9a

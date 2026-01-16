@@ -1,0 +1,29 @@
+{
+  "mcpServers": {
+    "kali-mcp": {
+      "command": "docker",
+      "args": [
+        "compose",
+        "run",
+        "--rm",
+        "kali-mcp"
+      ],
+      "cwd": "/absolute/path/to/kali-mcp",
+      "env": {
+        "SCAN_TIMEOUT": "600",
+        "MAX_OUTPUT_SIZE": "1048576",
+        "WPSCAN_API_TOKEN": ""
+      }
+    }
+  }
+}
+
+// Instructions:
+// 1. Replace "/absolute/path/to/kali-mcp" with your actual project directory
+// 2. Add your WPScan API token if you have one (get from https://wpscan.com/)
+// 3. Save this file to:
+//    - macOS: ~/Library/Application Support/Claude/claude_desktop_config.json
+//    - Windows: %APPDATA%\Claude\claude_desktop_config.json
+//    - Linux: ~/.config/Claude/claude_desktop_config.json
+// 4. Restart Claude Desktop
+// 5. The kali-mcp tools will appear in Claude's available tools

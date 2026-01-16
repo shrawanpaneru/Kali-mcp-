@@ -1,0 +1,57 @@
+FROM kalilinux/kali-rolling:latest
+
+# Prevent interactive prompts during package installation
+ENV DEBIAN_FRONTEND=noninteractive
+
+# Update and install Kali Linux tools metapackage
+RUN apt-get update && \
+    apt-get dist-upgrade -y && \
+    apt-get install -y \
+    kali-linux-large \
+    python3 \
+    python3-pip \
+    python3-venv \
+    wget \
+    curl \
+    git \
+    vim \
+    net-tools \
+    iputils-ping \
+    && apt-get clean && \
+    rm -rf /var/lib/apt/lists/*
+
+# Create non-root user with sudo privileges
+RUN useradd -m -s /bin/bash -G sudo kaliuser && \
+    echo "kaliuser ALL=(ALL) NOPASSWD:ALL" >> /etc/sudoers
+
+# Switch to non-root user
+USER kaliuser
+WORKDIR /home/kaliuser
+
+# Create Python virtual environment
+RUN python3 -m venv /home/kaliuser/venv
+
+# Activate venv and install FastMCP
+RUN /home/kaliuser/venv/bin/pip install --upgrade pip && \
+    /home/kaliuser/venv/bin/pip install fastmcp mcp
+
+# Copy MCP server script
+COPY --chown=kaliuser:kaliuser server.py /home/kaliuser/kali_mcp_server.py
+RUN chmod +x /home/kaliuser/kali_mcp_server.py
+
+# Create results directory
+RUN mkdir -p /home/kaliuser/results
+
+# Set environment variables
+ENV PATH="/home/kaliuser/venv/bin:${PATH}"
+ENV SCAN_TIMEOUT=600
+ENV MAX_OUTPUT_SIZE=1048576
+
+# Expose MCP server (if using network transport)
+# EXPOSE 8000
+
+# Set working directory
+WORKDIR /home/kaliuser
+
+# Start MCP server using stdio transport
+CMD ["/home/kaliuser/venv/bin/python", "/home/kaliuser/kali_mcp_server.py"]
